@@ -1,4 +1,4 @@
-window.__V=window.__V||{};window.__V.relatorios='v237';
+window.__V=window.__V||{};window.__V.relatorios='v238';
 /* ==================================================================
    RELATÓRIOS MENSAIS — Retrabalhos e Devoluções
    Mesmo formato do relatório mensal de refugos: gráficos com análise
@@ -420,7 +420,9 @@ function hbar(items,fmtv,tot,c){const mx=Math.max(1,...items.map(e=>e.v));return
 function delta(c,p,bad){if(p==null||!(p>0)||c==null)return '<small class="mu">sem base anterior</small>';const d=(c-p)/p*100;const up=d>0;return '<small class="'+((up===(bad!==false))?'up':'dn')+'">'+(up?'▲ +':'▼ ')+fm(Math.abs(d),0)+'% vs período anterior</small>'}
 
 /* ---------- abas ---------- */
-const TABS=[['exec','🏁 Executivo'],['pareto','📉 Pareto e causas'],['heat','🔥 Mapa de calor'],['pecas','🧩 Peças críticas'],['cli','👥 Clientes'],['cal','📅 Calendário'],['peixe','🐟 Espinha 6M'],['ling','🧲 Lingotes e respingos'],['ins','🧪 Insumos e custos'],['metas','🎯 Metas e projeção'],['acoes','✅ Ações da ata']];
+const TABS=[['exec','🏁 Executivo'],['pareto','📉 Pareto e causas'],['heat','🔥 Mapa de calor'],['pecas','🧩 Peças críticas'],['cli','👥 Clientes'],['cal','📅 Calendário'],['peixe','🐟 Espinha 6M'],['ling','🧲 Lingotes e respingos'],['ins','🧪 Insumos e custos'],['rfund','📑 Relatório de fundição'],['metas','🎯 Metas e projeção'],['acoes','✅ Ações da ata']];
+const GRUPOS=[['ref','🧱 Refugos',['exec','pareto','heat','pecas','cli','cal','peixe','ling','metas','acoes']],['cons','🧪 Consumo de insumos',['ins','rfund']]];
+const grpDe=t=>(GRUPOS.find(g=>g[2].includes(t))||GRUPOS[0])[0];
 const KINFO=[
  ['refugo (','Refugo (kg ou peças)','Lançamentos de refugo (Lançamentos › Lançar refugo / Histórico) com data dentro do período e da planta escolhidos no topo.','Soma do peso (ou das peças, se você escolheu peças) conforme o tipo de peso selecionado: bruto fracionado, líquido ou usinado. A seta compara com o período anterior de mesmo tamanho; o mini-gráfico mostra mês a mês.'],
  ['% refugo','% refugo Fundição','Refugos da planta Fundição (Lançamentos de refugo) e a Produção diária da Fundição (Lançamentos › Produção diária, vinda do PCP ou lançada).','Refugo da Fundição (kg) ÷ produção da Fundição (kg) × 100, no período. Só entra a planta “Fundição”: Usinagem e Fundição na Usinagem ficam de fora. A produção segue o tipo de peso escolhido (bruto ou líquido). A meta vem de Cadastro › Metas. Só aparece em kg e com a planta Fundição marcada.'],
@@ -636,7 +638,7 @@ function fishSvg(o){
      '<text x="891" y="'+(SY+66)+'" text-anchor="middle" font-size="19" font-weight="900" fill="#ffb27a">'+money(tr)+'</text>';
   /* ossos */
   A.forEach((a,i)=>{
-    const top=i<3,col=i%3,cx=(top?150:150)+col*237,bx=cx-95,by=top?6:H-6-86,y0=top?by+86:by,y1=SY,x1=cx+112,sh=tk>0?a.k/tk:0,sw=(3+sh*13).toFixed(1);
+    const top=i<3,col=i%3,cx=(top?150:150)+col*238,bx=cx-95,by=top?6:H-6-86,y0=top?by+86:by,y1=SY,x1=cx+112,sh=tk>0?a.k/tk:0,sw=(3+sh*13).toFixed(1);
     const xAt=y=>cx+(y-y0)*(x1-cx)/(y1-y0);
     s+='<g class="p3m" data-m="'+esc(a.nome)+'" style="cursor:pointer"><line x1="'+cx+'" y1="'+y0+'" x2="'+x1+'" y2="'+y1+'" stroke="url(#'+id+i+')" stroke-width="'+sw+'" stroke-linecap="round"/>';
     a.mot.forEach((m,j)=>{const y=top?y0+34+j*40:y0-34-j*40,x=xAt(y),pc=a.k>0?m.v/a.k*100:0;
@@ -725,7 +727,7 @@ function pngFish(){
 }
 /* ---------- página ---------- */
 const CSS='@media(max-width:640px){.p3 .p3bar{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px!important;align-items:center}.p3 .p3bar label{grid-column:1}.p3 .p3bar input[type=month]{grid-column:2/-1;width:100%;min-width:0;box-sizing:border-box}.p3 .p3bar select{grid-column:1/-1;width:100%;min-width:0}.p3 .p3bar .btn{grid-column:span 2;width:100%;min-height:42px;padding:8px 6px;font-size:13px}.p3 .p3tabs{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none}.p3 .p3tabs button{flex:0 0 auto;white-space:nowrap}}.p3{--o:#ff6a1f}.p3 .p3bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.p3 .p3bar label{font-size:12px;font-weight:800;color:var(--muted)}.p3 .p3bar input,.p3 .p3bar select,.p3in{border:1px solid var(--border);border-radius:10px;padding:7px 10px;background:var(--card);color:var(--text);font:inherit}.p3in{width:100%;max-width:340px;margin:6px 0 10px}'+
-'.p3tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}.p3tabs button{white-space:nowrap;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:8px 15px;font-weight:800;cursor:pointer}.p3tabs button.on{background:linear-gradient(180deg,#ff9a55,#ff6a1f 55%,#d94a08);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(255,106,31,.4)}'+
+'.p3grp{margin-bottom:6px!important}.p3grp button{font-size:15px!important;padding:10px 18px!important;font-weight:800!important}.p3tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}.p3tabs button{white-space:nowrap;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:8px 15px;font-weight:800;cursor:pointer}.p3tabs button.on{background:linear-gradient(180deg,#ff9a55,#ff6a1f 55%,#d94a08);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(255,106,31,.4)}'+
 '.p3dg h5{margin:14px 0 4px;font-size:13px;color:#ff6a1f;text-transform:uppercase;letter-spacing:.5px}.p3dg p{margin:5px 0;line-height:1.55;font-size:14px}.p3ki{cursor:pointer}.p3ki:focus-visible{outline:2px solid #ff6a1f}.p3ii{position:absolute;top:8px;right:10px;font-style:normal;font-size:13px;color:var(--muted);opacity:.7}.p3ki:hover .p3ii{opacity:1;color:#ff6a1f}.p3info{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,106,31,.09);border:1px solid rgba(255,106,31,.35);font-size:12px;line-height:1.45;font-weight:500;text-transform:none;letter-spacing:0;cursor:default}.p3k .p3info b{display:block;font-size:13px;font-weight:800;margin:0 0 4px}.p3info p{margin:6px 0 0}.p3info u{text-decoration:none;font-weight:800;color:#ff6a1f}'+
 '.p3kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}.p3k{position:relative;border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:linear-gradient(150deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 40%,rgba(0,0,0,.1)),var(--card);box-shadow:var(--shadow,0 4px 14px rgba(0,0,0,.15)),inset 0 1px 0 rgba(255,255,255,.25);overflow:hidden}.p3k::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c);box-shadow:0 0 10px var(--c)}'+
 '.p3k span{display:block;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}.p3k b{display:block;font-size:26px;font-weight:900;margin:3px 0}.p3k small{display:block;font-size:11px}.p3sk{margin-top:4px;height:26px}.p3sp{width:100%;height:26px}'+
@@ -845,9 +847,12 @@ function render(force){
   const pesoOpts=['bruto','liquido','usinado'].map(t=>'<option value="'+t+'"'+(pesoTipo()===t?' selected':'')+'>'+((typeof PESO_CURTO!=='undefined'&&PESO_CURTO[t])||t)+'</option>').join('');
   const f=document.activeElement&&document.activeElement.id==='p3q';
   let h=(window.__dbSubHtml?window.__dbSubHtml('painel360'):'')+'<div class="p3bar"><label>De</label><input type="month" id="p3a" value="'+S.a+'"><label>até</label><input type="month" id="p3b" value="'+S.b+'"><select id="p3pl"><option value="ab"'+(S.pl==='ab'?' selected':'')+'>Fundição + Usinagem</option><option value="f"'+(S.pl==='f'?' selected':'')+'>Só Fundição</option><option value="u"'+(S.pl==='u'?' selected':'')+'>Só Usinagem</option></select><select id="p3mt"><option value="kg"'+(S.mt==='kg'?' selected':'')+'>Peso (kg)</option><option value="qtd"'+(S.mt==='qtd'?' selected':'')+'>Quantidade (peças)</option></select><select id="p3pe" title="Tipo de peso">'+pesoOpts+'</select><button class="btn secondary" type="button" data-a="m6">Últimos 6 meses</button><button class="btn secondary" type="button" data-a="m12">12 meses</button><button class="btn secondary" type="button" data-a="ano">Ano atual</button><button class="btn primary" type="button" data-a="pdf">🖨 Imprimir / PDF</button></div>';
-  h+='<div class="p3tabs">'+TABS.map(t=>'<button type="button" data-t="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
-  h+={exec:tExec,pareto:tPareto,heat:tHeat,pecas:tPecas,cli:tCli,cal:tCal,peixe:tPeixe,ling:tLing,ins:d=>'<div class="p3bar" style="margin-bottom:8px"><button class="btn secondary" type="button" data-a="rf">📑 Relatório de fundição (nodular × cinzento)</button></div>'+tIns(d),metas:tMetas,acoes:tAcoes}[S.tab](d);
+  const gAt=grpDe(S.tab),gDef=GRUPOS.find(g=>g[0]===gAt);
+  h+='<div class="p3tabs p3grp">'+GRUPOS.map(g=>'<button type="button" data-g="'+g[0]+'" class="'+(g[0]===gAt?'on':'')+'">'+g[1]+'</button>').join('')+'</div>';
+  h+='<div class="p3tabs">'+TABS.filter(t=>gDef[2].includes(t[0])).map(t=>'<button type="button" data-t="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
+  h+={exec:tExec,pareto:tPareto,heat:tHeat,pecas:tPecas,cli:tCli,cal:tCal,peixe:tPeixe,ling:tLing,ins:tIns,rfund:()=>window.relFund?relFund.tabHtml():'<div class="p3c">Recarregue a página (Ctrl+F5) para carregar o relatório de fundição.</div>',metas:tMetas,acoes:tAcoes}[S.tab](d);
   sec.innerHTML=h;sec._d=d;
+  if(S.tab==='rfund'&&window.relFund){try{relFund.ligarTab()}catch(e){console.error(e)}}
   if(f){const q=$('p3q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 }
 function onClick(e){
@@ -857,8 +862,9 @@ function onClick(e){
     if(mf.dataset.mf==='add'){const t=$('mfTipo').value,n=String($('mfNome').value||'').trim(),v=parseFloat($('mfVal').value);if(!n||!(v>=0)){alert('Informe o cliente ou o código da peça e a meta em kg.');return}(t==='c'?M.c:M.p)[n]=v}
     else if(mf.dataset.mf==='del'){if(!confirm('Remover esta meta?'))return;delete (mf.dataset.t==='c'?M.c:M.p)[mf.dataset.n]}
     mfGravar(M);render(true);return}
+  const gb=e.target.closest('[data-g]');if(gb){const g=GRUPOS.find(x=>x[0]===gb.dataset.g);if(g&&grpDe(S.tab)!==g[0]){S.lt=S.lt||{};S.lt[grpDe(S.tab)]=S.tab;S.tab=(S.lt[g[0]]&&g[2].includes(S.lt[g[0]]))?S.lt[g[0]]:g[2][0];save();render(true)}return}
   const t=e.target.closest('[data-t]');if(t){S.tab=t.dataset.t;save();render(true);return}
-  const a=e.target.closest('[data-a]');if(a){const k=a.dataset.a,h=hk();if(k==='m6'){S.b=h;S.a=G().addM(h,-5)}else if(k==='m12'){S.b=h;S.a=G().addM(h,-11)}else if(k==='ano'){S.a=h.slice(0,4)+'-01';S.b=h}else if(k==='pdf'){window.print();return}else if(k==='rel'){relMensal(S.b);return}else if(k==='rf'){if(window.relFund)relFund.abrir(S.b);return}else if(k==='png'){pngFish();return}else if(k==='cost'){try{toggleCostAccess()}catch(x){}setTimeout(()=>render(true),400);return}save();render(true);return}
+  const a=e.target.closest('[data-a]');if(a){const k=a.dataset.a,h=hk();if(k==='m6'){S.b=h;S.a=G().addM(h,-5)}else if(k==='m12'){S.b=h;S.a=G().addM(h,-11)}else if(k==='ano'){S.a=h.slice(0,4)+'-01';S.b=h}else if(k==='pdf'){window.print();return}else if(k==='rel'){relMensal(S.b);return}else if(k==='rf'){if(window.relFund)relFund.setMes(S.b);S.tab='rfund';save();render(true);return}else if(k==='png'){pngFish();return}else if(k==='cost'){try{toggleCostAccess()}catch(x){}setTimeout(()=>render(true),400);return}save();render(true);return}
   const mm=e.target.closest('.p3m');if(mm){detM(d,mm.dataset.m);return}
   const bar=e.target.closest('rect.bar');if(bar&&S.tab==='pareto'){const mot=rank(d.R,r=>r.mot,d.vv,14)[+bar.dataset.i];if(mot)detMotivo(d,mot.nome);return}
   const c=e.target.closest('.p3hm td.on');if(c){detCel(d,c.dataset.r,c.dataset.k,c.dataset.w);return}
