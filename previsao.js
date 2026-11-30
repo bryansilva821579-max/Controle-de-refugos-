@@ -1,4 +1,4 @@
-window.__V=window.__V||{};window.__V.previsao='v238';
+window.__V=window.__V||{};window.__V.previsao='v241';
 /* ==================================================================
    VISÃO GERAL: filtro por período + PREVISÃO + APRESENTAÇÃO animada
    Lê os mesmos dados dos módulos (refugo, retrabalho, devolução).
@@ -21,7 +21,7 @@ function perLer(){try{const o=JSON.parse(localStorage.getItem(PK)||'null');if(o&
 function perGravar(o){try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){}}
 
 /* ---------- previsão (regressão linear com faixa de incerteza) ---------- */
-function cdf(z){const t=1/(1+0.2386419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function cdf(z){const t=1/(1+0.2416419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
 function prever(vals,h,meta){
   const pts=[];vals.forEach((v,i)=>{if(v!=null&&isFinite(v))pts.push([i,v])});
   if(pts.length<4)return null;
@@ -394,7 +394,7 @@ async function pptx(){
         note(sl,s.txt,9.2,1.3,3.7,5.6);
       }
       else if(s.k==='peixe'){
-        let img=null;try{const P=window.__painel360;img=await svgPng(P.fishSvg({rows:P.fishRows(s.a,s.b,s.pl),tema:'lt',cost:s.cost}),1240,600)}catch(e){}
+        let img=null;try{const P=window.__painel360;img=await svgPng(P.fishSvg({rows:P.fishRows(s.a,s.b,s.pl),tema:'lt',cost:s.cost}),1241,600)}catch(e){}
         if(img)sl.addImage({data:img,x:0.4,y:1.2,w:W-0.8,h:5.8,sizing:{type:'contain',w:W-0.8,h:5.8}});else sl.addText('Não foi possível gerar a espinha de peixe neste arquivo.',{x:0.5,y:1.5,w:W-1,h:0.6,fontFace:FONT,fontSize:16,color:H(MUT)});
       }
       else if(s.k==='tabela'){
