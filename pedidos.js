@@ -2,7 +2,7 @@
    guarda os itens (local + nuvem) e mostra no Painel 360 o que está em dia, perto do prazo e atrasado. */
 (function(){
 'use strict';
-window.__V=window.__V||{};window.__V.pedidos=243;
+window.__V=window.__V||{};window.__V.pedidos=244;
 const KEY='controle_refugos_2026_pedidos_v1';
 const NOME={F:'Fundição',U:'Usinagem'};
 const P={o:'',m:'',d:7,q:''};
@@ -151,14 +151,16 @@ function tClientes(H){
   const tr=(x,b)=>'<tr'+(b?' style="font-weight:800"':'')+'><td>'+esc(x.nome)+'</td><td>'+fm(x.itens)+'</td><td>'+fm(x.q)+'</td><td>'+fm(x.e)+'</td><td>'+(x.q?fm(x.e/x.q*100,0)+'%':'—')+'</td><td><b>'+fm(x.s)+'</b></td><td style="color:'+COR.atr+'">'+fm(x.ia)+' <small>('+fm(x.pa)+' pç)</small></td><td style="color:#b8860b">'+fm(x.ip)+' <small>('+fm(x.pp)+' pç)</small></td><td style="color:#15803d">'+fm(x.io)+' <small>('+fm(x.po)+' pç)</small></td></tr>';
   return barra()+'<div class="p3c"><h4>Pedidos por cliente</h4><div class="p3hint">Itens = linhas de pedido. “Atendido” = enviado ÷ pedido. Atrasado, perto e no prazo contam só os itens ainda com saldo a enviar.</div><div class="tablewrap"><table class="p3t"><thead><tr><th>Cliente</th><th>Itens</th><th>Pedido (pç)</th><th>Enviado (pç)</th><th>Atendido</th><th>A enviar (pç)</th><th>Atrasados</th><th>Perto do prazo</th><th>No prazo</th></tr></thead><tbody>'+L.map(x=>tr(x)).join('')+tr(Object.assign({nome:'TOTAL'},T),1)+'</tbody></table></div></div>';
 }
+function fusCel(fu,r){if(r.t!=='F')return '—';const a=fu.get(r.p,r.c),f=x=>x.slice(8)+'/'+x.slice(5,7);return a?(a.prox?'<span style="color:#15803d;font-weight:700">'+f(a.prox)+'</span>':'<span class="mu">já fundiu '+f(a.ult)+'</span>'):'<span style="color:#b91c1c;font-weight:700">sem fusão</span>'}
 function tRisco(H){
   const v=vazio();if(v)return v;
+  const fu=window.programacao?window.programacao.fusaoDe():null;
   const d=filtrados().filter(r=>r.s>0&&(r.st.k==='atr'||r.st.k==='perto')).sort((a,b)=>(a.pz||'').localeCompare(b.pz||'')||b.s-a.s);
   const br=s=>s?s.slice(8)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'—';
   const atr=d.filter(r=>r.st.k==='atr');
   return barra()+'<div class="p3c"><h4>Atrasados e perto do prazo</h4><div class="p3hint">'+fm(atr.length)+' atrasados ('+fm(soma(atr,r=>r.s))+' pç) e '+fm(d.length-atr.length)+' vencendo em até '+P.d+' dias ('+fm(soma(d.filter(r=>r.st.k==='perto'),r=>r.s))+' pç). Ordenado do prazo mais antigo para o mais novo. Mostrando até 300 linhas.</div>'+
-   (d.length?'<div class="tablewrap" style="max-height:620px"><table class="p3t"><thead><tr><th>Origem</th><th>Cliente</th><th>Pedido</th><th>Peça</th><th>Mat.</th><th>Pedido</th><th>Enviado</th><th>Saldo</th><th>Prazo</th><th>Situação</th></tr></thead><tbody>'+
-   d.slice(0,300).map(r=>'<tr><td>'+NOME[r.t]+'</td><td>'+esc(r.cl)+'</td><td>'+esc(r.p)+'</td><td title="'+esc(r.c)+'">'+esc(r.d)+'</td><td>'+esc(r.mt)+'</td><td>'+fm(r.q)+'</td><td>'+fm(r.e)+'</td><td><b>'+fm(r.s)+'</b></td><td>'+br(r.pz)+'</td><td style="color:'+(r.st.k==='atr'?COR.atr:'#b8860b')+';font-weight:700">'+(r.st.k==='atr'?Math.abs(r.st.dias)+' d de atraso':r.st.dias===0?'vence hoje':'vence em '+r.st.dias+' d')+'</td></tr>').join('')+'</tbody></table></div>':'<span class="mu">Nenhum item atrasado ou perto do prazo nesse filtro. 👏</span>')+'</div>';
+   (d.length?'<div class="tablewrap" style="max-height:620px"><table class="p3t"><thead><tr><th>Origem</th><th>Cliente</th><th>Pedido</th><th>Peça</th><th>Mat.</th><th>Pedido</th><th>Enviado</th><th>Saldo</th><th>Prazo</th><th>Situação</th>'+(fu&&fu.tem?'<th>Fusão programada</th>':'')+'</tr></thead><tbody>'+
+   d.slice(0,300).map(r=>'<tr><td>'+NOME[r.t]+'</td><td>'+esc(r.cl)+'</td><td>'+esc(r.p)+'</td><td title="'+esc(r.c)+'">'+esc(r.d)+'</td><td>'+esc(r.mt)+'</td><td>'+fm(r.q)+'</td><td>'+fm(r.e)+'</td><td><b>'+fm(r.s)+'</b></td><td>'+br(r.pz)+'</td><td style="color:'+(r.st.k==='atr'?COR.atr:'#b8860b')+';font-weight:700">'+(r.st.k==='atr'?Math.abs(r.st.dias)+' d de atraso':r.st.dias===0?'vence hoje':'vence em '+r.st.dias+' d')+'</td>'+(fu&&fu.tem?'<td>'+fusCel(fu,r)+'</td>':'')+'</tr>').join('')+'</tbody></table></div>':'<span class="mu">Nenhum item atrasado ou perto do prazo nesse filtro. 👏</span>')+'</div>';
 }
 function tImportar(H){
   const o=ler(),q=t=>{const x=o[t];return x.recs.length?fm(x.recs.length)+' itens • '+esc(x.arq||'')+' • '+new Date(x.ts).toLocaleString('pt-BR'):'nada importado ainda'};

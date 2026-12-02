@@ -1,4 +1,4 @@
-window.__V=window.__V||{};window.__V.relatorios='v243';
+window.__V=window.__V||{};window.__V.relatorios='v244';
 /* ==================================================================
    RELATÓRIOS MENSAIS — Retrabalhos e Devoluções
    Mesmo formato do relatório mensal de refugos: gráficos com análise
@@ -420,8 +420,8 @@ function hbar(items,fmtv,tot,c){const mx=Math.max(1,...items.map(e=>e.v));return
 function delta(c,p,bad){if(p==null||!(p>0)||c==null)return '<small class="mu">sem base anterior</small>';const d=(c-p)/p*100;const up=d>0;return '<small class="'+((up===(bad!==false))?'up':'dn')+'">'+(up?'▲ +':'▼ ')+fm(Math.abs(d),0)+'% vs período anterior</small>'}
 
 /* ---------- abas ---------- */
-const TABS=[['exec','🏁 Executivo'],['pareto','📉 Pareto e causas'],['heat','🔥 Mapa de calor'],['pecas','🧩 Peças críticas'],['cli','👥 Clientes'],['cal','📅 Calendário'],['peixe','🐟 Espinha 6M'],['ling','🧲 Lingotes e respingos'],['pdres','📦 Resumo de pedidos'],['pdcli','👥 Pedidos por cliente'],['pdrisco','⏰ Atrasados e prazos'],['pdimp','📥 Importar pedidos'],['ins','🧪 Insumos e custos'],['rfund','📑 Relatório de fundição'],['metas','🎯 Metas e projeção'],['acoes','✅ Ações da ata']];
-const GRUPOS=[['ref','🧱 Refugos',['exec','pareto','heat','pecas','cli','cal','peixe','metas','acoes']],['cons','🧪 Consumo de insumos',['ins','ling','rfund']],['ped','📦 Pedidos e prazos',['pdres','pdcli','pdrisco','pdimp']]];
+const TABS=[['exec','🏁 Executivo'],['pareto','📉 Pareto e causas'],['heat','🔥 Mapa de calor'],['pecas','🧩 Peças críticas'],['cli','👥 Clientes'],['cal','📅 Calendário'],['peixe','🐟 Espinha 6M'],['ling','🧲 Lingotes e respingos'],['pgocup','🚦 Ocupação das máquinas'],['pgfus','🔥 Programação de fusão'],['pgimp','📥 Importar programação'],['pdres','📦 Resumo de pedidos'],['pdcli','👥 Pedidos por cliente'],['pdrisco','⏰ Atrasados e prazos'],['pdimp','📥 Importar pedidos'],['ins','🧪 Insumos e custos'],['rfund','📑 Relatório de fundição'],['metas','🎯 Metas e projeção'],['acoes','✅ Ações da ata']];
+const GRUPOS=[['ref','🧱 Refugos',['exec','pareto','heat','pecas','cli','cal','peixe','metas','acoes']],['cons','🧪 Consumo de insumos',['ins','ling','rfund']],['ped','📦 Pedidos e prazos',['pdres','pdcli','pdrisco','pdimp']],['prog','🚦 Programação',['pgocup','pgfus','pgimp']]];
 const grpDe=t=>(GRUPOS.find(g=>g[2].includes(t))||GRUPOS[0])[0];
 const KINFO=[
  ['refugo (','Refugo (kg ou peças)','Lançamentos de refugo (Lançamentos › Lançar refugo / Histórico) com data dentro do período e da planta escolhidos no topo.','Soma do peso (ou das peças, se você escolheu peças) conforme o tipo de peso selecionado: bruto fracionado, líquido ou usinado. A seta compara com o período anterior de mesmo tamanho; o mini-gráfico mostra mês a mês.'],
@@ -638,7 +638,7 @@ function fishSvg(o){
      '<text x="891" y="'+(SY+66)+'" text-anchor="middle" font-size="19" font-weight="900" fill="#ffb27a">'+money(tr)+'</text>';
   /* ossos */
   A.forEach((a,i)=>{
-    const top=i<3,col=i%3,cx=(top?150:150)+col*243,bx=cx-95,by=top?6:H-6-86,y0=top?by+86:by,y1=SY,x1=cx+112,sh=tk>0?a.k/tk:0,sw=(3+sh*13).toFixed(1);
+    const top=i<3,col=i%3,cx=(top?150:150)+col*244,bx=cx-95,by=top?6:H-6-86,y0=top?by+86:by,y1=SY,x1=cx+112,sh=tk>0?a.k/tk:0,sw=(3+sh*13).toFixed(1);
     const xAt=y=>cx+(y-y0)*(x1-cx)/(y1-y0);
     s+='<g class="p3m" data-m="'+esc(a.nome)+'" style="cursor:pointer"><line x1="'+cx+'" y1="'+y0+'" x2="'+x1+'" y2="'+y1+'" stroke="url(#'+id+i+')" stroke-width="'+sw+'" stroke-linecap="round"/>';
     a.mot.forEach((m,j)=>{const y=top?y0+34+j*40:y0-34-j*40,x=xAt(y),pc=a.k>0?m.v/a.k*100:0;
@@ -714,6 +714,7 @@ function tIns0(d){
      (semP.length?'<p class="p3hint" style="color:#e65100">⚠ Falta preço em alguns meses de: '+semP.map(esc).join(', ')+'. Material sem preço entra com custo zero — preencha em Cadastro › 🧪 Insumos.</p>':'<p class="p3hint">Valores informados em Cadastro › 🧪 Insumos. Gotas e retornos são metal que volta ao forno; deixe sem preço se não quiser contá-los.</p>')+'</div>';
   return h;
 }
+function PG(id){return window.programacao?window.programacao.tab(id,{kpi,hbar,fm,esc,combo}):'<div class="p3c"><span class="mu">Recarregue a página (Ctrl+F5) para carregar a programação.</span></div>'}
 function PD(id){return window.pedidos?window.pedidos.tab(id,{kpi,hbar,fm,esc,combo}):'<div class="p3c"><span class="mu">Recarregue a página (Ctrl+F5) para carregar os pedidos.</span></div>'}
 function tPeixe(d){
   const dk=document.documentElement.getAttribute('data-theme')==='dark';
@@ -869,7 +870,7 @@ function render(force){
   const gAt=grpDe(S.tab),gDef=GRUPOS.find(g=>g[0]===gAt);
   h+='<div class="p3tabs p3grp">'+GRUPOS.map(g=>'<button type="button" data-g="'+g[0]+'" class="'+(g[0]===gAt?'on':'')+'">'+g[1]+'</button>').join('')+'</div>';
   h+='<div class="p3tabs">'+TABS.filter(t=>gDef[2].includes(t[0])).map(t=>'<button type="button" data-t="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
-  h+={exec:tExec,pareto:tPareto,heat:tHeat,pecas:tPecas,cli:tCli,cal:tCal,peixe:tPeixe,ling:tLing,ins:tIns,pdres:()=>PD('pdres'),pdcli:()=>PD('pdcli'),pdrisco:()=>PD('pdrisco'),pdimp:()=>PD('pdimp'),rfund:()=>window.relFund?relFund.tabHtml():'<div class="p3c">Recarregue a página (Ctrl+F5) para carregar o relatório de fundição.</div>',metas:tMetas,acoes:tAcoes}[S.tab](d);
+  h+={exec:tExec,pareto:tPareto,heat:tHeat,pecas:tPecas,cli:tCli,cal:tCal,peixe:tPeixe,ling:tLing,ins:tIns,pgocup:()=>PG('pgocup'),pgfus:()=>PG('pgfus'),pgimp:()=>PG('pgimp'),pdres:()=>PD('pdres'),pdcli:()=>PD('pdcli'),pdrisco:()=>PD('pdrisco'),pdimp:()=>PD('pdimp'),rfund:()=>window.relFund?relFund.tabHtml():'<div class="p3c">Recarregue a página (Ctrl+F5) para carregar o relatório de fundição.</div>',metas:tMetas,acoes:tAcoes}[S.tab](d);
   sec.innerHTML=h;sec._d=d;
   if(S.tab==='rfund'&&window.relFund){try{relFund.ligarTab()}catch(e){console.error(e)}}
   if(f){const q=$('p3q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
