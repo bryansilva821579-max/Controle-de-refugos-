@@ -1,4 +1,4 @@
-window.__V=window.__V||{};window.__V.relatorios='v241';
+window.__V=window.__V||{};window.__V.relatorios='v243';
 /* ==================================================================
    RELATÓRIOS MENSAIS — Retrabalhos e Devoluções
    Mesmo formato do relatório mensal de refugos: gráficos com análise
@@ -420,8 +420,8 @@ function hbar(items,fmtv,tot,c){const mx=Math.max(1,...items.map(e=>e.v));return
 function delta(c,p,bad){if(p==null||!(p>0)||c==null)return '<small class="mu">sem base anterior</small>';const d=(c-p)/p*100;const up=d>0;return '<small class="'+((up===(bad!==false))?'up':'dn')+'">'+(up?'▲ +':'▼ ')+fm(Math.abs(d),0)+'% vs período anterior</small>'}
 
 /* ---------- abas ---------- */
-const TABS=[['exec','🏁 Executivo'],['pareto','📉 Pareto e causas'],['heat','🔥 Mapa de calor'],['pecas','🧩 Peças críticas'],['cli','👥 Clientes'],['cal','📅 Calendário'],['peixe','🐟 Espinha 6M'],['ling','🧲 Lingotes e respingos'],['ins','🧪 Insumos e custos'],['rfund','📑 Relatório de fundição'],['metas','🎯 Metas e projeção'],['acoes','✅ Ações da ata']];
-const GRUPOS=[['ref','🧱 Refugos',['exec','pareto','heat','pecas','cli','cal','peixe','metas','acoes']],['cons','🧪 Consumo de insumos',['ins','ling','rfund']]];
+const TABS=[['exec','🏁 Executivo'],['pareto','📉 Pareto e causas'],['heat','🔥 Mapa de calor'],['pecas','🧩 Peças críticas'],['cli','👥 Clientes'],['cal','📅 Calendário'],['peixe','🐟 Espinha 6M'],['ling','🧲 Lingotes e respingos'],['pdres','📦 Resumo de pedidos'],['pdcli','👥 Pedidos por cliente'],['pdrisco','⏰ Atrasados e prazos'],['pdimp','📥 Importar pedidos'],['ins','🧪 Insumos e custos'],['rfund','📑 Relatório de fundição'],['metas','🎯 Metas e projeção'],['acoes','✅ Ações da ata']];
+const GRUPOS=[['ref','🧱 Refugos',['exec','pareto','heat','pecas','cli','cal','peixe','metas','acoes']],['cons','🧪 Consumo de insumos',['ins','ling','rfund']],['ped','📦 Pedidos e prazos',['pdres','pdcli','pdrisco','pdimp']]];
 const grpDe=t=>(GRUPOS.find(g=>g[2].includes(t))||GRUPOS[0])[0];
 const KINFO=[
  ['refugo (','Refugo (kg ou peças)','Lançamentos de refugo (Lançamentos › Lançar refugo / Histórico) com data dentro do período e da planta escolhidos no topo.','Soma do peso (ou das peças, se você escolheu peças) conforme o tipo de peso selecionado: bruto fracionado, líquido ou usinado. A seta compara com o período anterior de mesmo tamanho; o mini-gráfico mostra mês a mês.'],
@@ -638,7 +638,7 @@ function fishSvg(o){
      '<text x="891" y="'+(SY+66)+'" text-anchor="middle" font-size="19" font-weight="900" fill="#ffb27a">'+money(tr)+'</text>';
   /* ossos */
   A.forEach((a,i)=>{
-    const top=i<3,col=i%3,cx=(top?150:150)+col*241,bx=cx-95,by=top?6:H-6-86,y0=top?by+86:by,y1=SY,x1=cx+112,sh=tk>0?a.k/tk:0,sw=(3+sh*13).toFixed(1);
+    const top=i<3,col=i%3,cx=(top?150:150)+col*243,bx=cx-95,by=top?6:H-6-86,y0=top?by+86:by,y1=SY,x1=cx+112,sh=tk>0?a.k/tk:0,sw=(3+sh*13).toFixed(1);
     const xAt=y=>cx+(y-y0)*(x1-cx)/(y1-y0);
     s+='<g class="p3m" data-m="'+esc(a.nome)+'" style="cursor:pointer"><line x1="'+cx+'" y1="'+y0+'" x2="'+x1+'" y2="'+y1+'" stroke="url(#'+id+i+')" stroke-width="'+sw+'" stroke-linecap="round"/>';
     a.mot.forEach((m,j)=>{const y=top?y0+34+j*40:y0-34-j*40,x=xAt(y),pc=a.k>0?m.v/a.k*100:0;
@@ -679,8 +679,12 @@ function tLing(d){
 }
 
 function tIns(d){
+  let bar='';try{if(typeof insLer==='function'){const mk=Object.keys(insLer().qtd.meses).sort();if(S.im&&mk.indexOf(S.im)<0)S.im='';bar='<div class="p3bar" style="margin-bottom:8px"><label class="p3hint">Mês: <select id="p3im"><option value="">Período do painel ('+G().lblM(S.a)+' a '+G().lblM(S.b)+')</option>'+mk.map(m=>'<option value="'+m+'"'+(S.im===m?' selected':'')+'>'+G().lblM(m)+'</option>').join('')+'</select></label></div>'}}catch(e){}
+  return bar+tIns0(d);
+}
+function tIns0(d){
   if(typeof insLer!=='function')return '<div class="p3c"><span class="mu">Recarregue a página (Ctrl+F5) para carregar os insumos.</span></div>';
-  const I=insLer(),it=I.qtd.itens,ms=[];for(let m=S.a;m<=S.b&&ms.length<36;m=G().addM(m,1))ms.push(m);
+  const I=insLer(),it=I.qtd.itens,ms=[];if(S.im)ms.push(S.im);else for(let m=S.a;m<=S.b&&ms.length<36;m=G().addM(m,1))ms.push(m);
   const lb=ms.map(m=>G().lblM(m)),ver=costOk();
   if(!it.length)return '<div class="p3c"><h4>Insumos da fundição</h4><span class="mu">Ainda não há quantidades. Em Cadastro › 🧪 Insumos, leia os arquivos do Boletim de Fusão e informe o valor pago por kg em cada mês.</span></div>';
   const rows=it.map(nm=>{const q=ms.map(m=>(I.qtd.meses[m]||{})[nm]||0),p=ms.map(m=>{const v=(I.preco.v[nm]||{})[m];return v==null?null:+v}),c=ms.map((m,i)=>p[i]==null?0:q[i]*p[i]);
@@ -710,6 +714,7 @@ function tIns(d){
      (semP.length?'<p class="p3hint" style="color:#e65100">⚠ Falta preço em alguns meses de: '+semP.map(esc).join(', ')+'. Material sem preço entra com custo zero — preencha em Cadastro › 🧪 Insumos.</p>':'<p class="p3hint">Valores informados em Cadastro › 🧪 Insumos. Gotas e retornos são metal que volta ao forno; deixe sem preço se não quiser contá-los.</p>')+'</div>';
   return h;
 }
+function PD(id){return window.pedidos?window.pedidos.tab(id,{kpi,hbar,fm,esc,combo}):'<div class="p3c"><span class="mu">Recarregue a página (Ctrl+F5) para carregar os pedidos.</span></div>'}
 function tPeixe(d){
   const dk=document.documentElement.getAttribute('data-theme')==='dark';
   return '<div class="p3c"><h4>Espinha de peixe — causa e efeito (6M)</h4><div class="p3hint">O problema é o refugo do período. Cada espinha é um dos 6M, com quantidade, peso bruto fracionado e valor. Nas espinhas menores ficam os principais motivos. Clique em um M para detalhar.</div><div class="p3fish">'+fishSvg({rows:d.R,tema:dk?'dk':'lt',cost:d.cu})+'</div><div class="p3bar" style="margin-top:8px"><button class="btn secondary" type="button" data-a="png">⬇ Baixar imagem (PNG)</button>'+(d.cu?'':'<button class="btn secondary" type="button" data-a="cost">🔐 Mostrar valores (R$)</button>')+'</div><div id="p3det"></div></div>';
@@ -864,7 +869,7 @@ function render(force){
   const gAt=grpDe(S.tab),gDef=GRUPOS.find(g=>g[0]===gAt);
   h+='<div class="p3tabs p3grp">'+GRUPOS.map(g=>'<button type="button" data-g="'+g[0]+'" class="'+(g[0]===gAt?'on':'')+'">'+g[1]+'</button>').join('')+'</div>';
   h+='<div class="p3tabs">'+TABS.filter(t=>gDef[2].includes(t[0])).map(t=>'<button type="button" data-t="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
-  h+={exec:tExec,pareto:tPareto,heat:tHeat,pecas:tPecas,cli:tCli,cal:tCal,peixe:tPeixe,ling:tLing,ins:tIns,rfund:()=>window.relFund?relFund.tabHtml():'<div class="p3c">Recarregue a página (Ctrl+F5) para carregar o relatório de fundição.</div>',metas:tMetas,acoes:tAcoes}[S.tab](d);
+  h+={exec:tExec,pareto:tPareto,heat:tHeat,pecas:tPecas,cli:tCli,cal:tCal,peixe:tPeixe,ling:tLing,ins:tIns,pdres:()=>PD('pdres'),pdcli:()=>PD('pdcli'),pdrisco:()=>PD('pdrisco'),pdimp:()=>PD('pdimp'),rfund:()=>window.relFund?relFund.tabHtml():'<div class="p3c">Recarregue a página (Ctrl+F5) para carregar o relatório de fundição.</div>',metas:tMetas,acoes:tAcoes}[S.tab](d);
   sec.innerHTML=h;sec._d=d;
   if(S.tab==='rfund'&&window.relFund){try{relFund.ligarTab()}catch(e){console.error(e)}}
   if(f){const q=$('p3q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
@@ -884,7 +889,7 @@ function onClick(e){
   const c=e.target.closest('.p3hm td.on');if(c){detCel(d,c.dataset.r,c.dataset.k,c.dataset.w);return}
   const r=e.target.closest('.p3t tbody tr[data-cod]');if(r){detPeca(d,r.dataset.cod)}
 }
-function onChange(e){const id=e.target.id;if(e.target.dataset&&e.target.dataset.mfi){if(!mfOk()){render(true);return}const M=mfLer(),v=parseFloat(e.target.value);if(v>=0){(e.target.dataset.t==='c'?M.c:M.p)[e.target.dataset.n]=v;mfGravar(M)}render(true);return}if(id==='p3a'&&e.target.value){S.a=e.target.value;if(S.a>S.b)S.b=S.a}else if(id==='p3b'&&e.target.value){S.b=e.target.value;if(S.b<S.a)S.a=S.b}else if(id==='p3pl')S.pl=e.target.value;else if(id==='p3mt')S.mt=e.target.value;else if(id==='p3pe'){setPesoTipo(e.target.value);return}else return;save();render(true)}
+function onChange(e){const id=e.target.id;if(e.target.dataset&&e.target.dataset.mfi){if(!mfOk()){render(true);return}const M=mfLer(),v=parseFloat(e.target.value);if(v>=0){(e.target.dataset.t==='c'?M.c:M.p)[e.target.dataset.n]=v;mfGravar(M)}render(true);return}if(id==='p3a'&&e.target.value){S.a=e.target.value;if(S.a>S.b)S.b=S.a}else if(id==='p3b'&&e.target.value){S.b=e.target.value;if(S.b<S.a)S.a=S.b}else if(id==='p3im'){S.im=e.target.value}else if(id==='p3pl')S.pl=e.target.value;else if(id==='p3mt')S.mt=e.target.value;else if(id==='p3pe'){setPesoTipo(e.target.value);return}else return;save();render(true)}
 let tq=0;function onInput(e){if(e.target.id==='p3q'){S.q=e.target.value;clearTimeout(tq);tq=setTimeout(()=>render(true),250)}}
 function ini(){try{build()}catch(e){console.error(e)}}
 ini();

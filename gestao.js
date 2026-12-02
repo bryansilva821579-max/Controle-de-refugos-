@@ -1,4 +1,4 @@
-window.__V=window.__V||{};window.__V.gestao='v241';
+window.__V=window.__V||{};window.__V.gestao='v243';
 /* ==================================================================
    GESTÃO — alertas e metas, comparativo de períodos, cruzamento
    refugo × devolução e relatório mensal (PDF / Excel .xlsx).
